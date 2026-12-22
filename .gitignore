@@ -1,0 +1,25 @@
+# secrets & runtime state — never commit
+config/settings.yaml
+ledger.jsonl
+data/
+logs/
+*.log
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+*.egg-info/
+
+# scout dumps may contain business data
+data/scout/
+
+# --- 接管基线（WP1）---
+config/settings*.yaml
+!config/settings.example.yaml
+*.request
+*.continue
+data/browser-profile/*/*.lock
+.env

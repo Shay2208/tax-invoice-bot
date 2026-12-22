@@ -1,0 +1,457 @@
+{
+  "_meta": {
+    "page": "数电票平台 蓝字发票开具（TDesign）",
+    "platform_url": "https://dppt.guangdong.chinatax.gov.cn:8443",
+    "verified_at": "2026-11-28 16:00 借用用户 Edge 登录态实勘（主体 示例物流有限公司）",
+    "legend": {
+      "verified": "true=本次实勘命中；false=按 DOM/预渲染弹窗推断，首次真实开票时核对",
+      "notes": "平台有 ~20 个预渲染隐藏 .t-dialog，定位必须加 :visible 或限定在可见容器内"
+    }
+  },
+  "entry": {
+    "makeout_url": "https://dppt.guangdong.chinatax.gov.cn:8443/blue-invoice-makeout",
+    "panel_button": {
+      "text": "发票业务",
+      "verified": true,
+      "note": "首页热门服务 a.item.a_blue，新标签页打开 /invoice-business"
+    },
+    "blue_invoice_button": {
+      "text": "蓝字发票开具",
+      "verified": true
+    },
+    "issue_button": {
+      "selector": ".invoice-entrance-choose__content:has-text('立即开票')",
+      "text": "立即开票",
+      "tag": "div",
+      "verified": true,
+      "verified_at": "2026-12-01 11:03 CDP 附着已登录 Edge 实勘，DOM 留档 data/scout/blue-entry-manual-20261201-110259.html",
+      "note": "入口卡片不是 <button>：div.invoice-entrance-choose > div.invoice-entrance-choose__content > img + div('立即开票')。旧 selector button:has-text('立即开票') 实测 0 命中（R3 第三轮 10:15 卡 issue_button 30s 的根因）。只用 BEM 类名，不用 txc/rdu2/data-v-* 构建哈希。叶子 div 点击会冒泡到卡片 handler。"
+    }
+  },
+  "kind_dialog": {
+    "container": ".t-dialog",
+    "kind_select": {
+      "selector": ".t-dialog input[placeholder='请选择']:visible",
+      "pick": "first",
+      "verified": true,
+      "note": "立即开票弹窗第一个 请选择 = 选择票类（readonly select）；重选发票类型弹窗里第一个是 电子发票，第二个才是票类"
+    },
+    "kind_option_prefix": ".t-popup.t-select__dropdown:visible li.t-select-option",
+    "kind_option_exact": {
+      "template": "^\\s*{text}\\s*$",
+      "verified": true,
+      "note": "选项文案精确匹配模板；{text} 由 invoice_type_option 填入（WP4 由硬编码迁入）"
+    },
+    "invoice_type_option": {
+      "special": "增值税专用发票",
+      "general": "普通发票",
+      "verified": true
+    },
+    "confirm": {
+      "selector": "button.t-button--theme-primary:has-text('确定')",
+      "verified": true
+    },
+    "form_url_pattern": "/blue-invoice-makeout/invoice-makeout",
+    "header_tag": {
+      "selector": ".invoice-header",
+      "note": "开票信息 电子发票 普通发票 [货物运输服务]",
+      "verified": true
+    }
+  },
+  "accordion": {
+    "header": {
+      "selector": ".accordin-header",
+      "template": ".accordin-header:has-text('{title}') button",
+      "verified": true,
+      "note": "TDesign 手风琴标题行；点右侧「展开更多/收起更多」按钮"
+    },
+    "header_more_button": {
+      "text_regex": "更多$",
+      "verified": true
+    },
+    "title": {
+      "selector": ".accordin-title",
+      "verified": true,
+      "note": "特定业务区块标题，用于判断票面是否出现该区块"
+    }
+  },
+  "buyer": {
+    "name": {
+      "selector": ".t-form-item__gmfmc input",
+      "verified": true,
+      "required": true
+    },
+    "tax_id": {
+      "selector": ".t-form-item__gmfnsrsbh input",
+      "verified": true,
+      "required": true
+    },
+    "address": {
+      "selector": ".t-form-item__dz input",
+      "verified": true,
+      "show_checkbox": ".t-form-item__dz .t-checkbox input"
+    },
+    "phone": {
+      "selector": ".t-form-item__lxdh input",
+      "verified": true,
+      "show_checkbox": ".t-form-item__lxdh .t-checkbox input"
+    },
+    "bank": {
+      "selector": ".t-form-item__yhyywdmc input",
+      "verified": true,
+      "show_checkbox": ".t-form-item__yhyywdmc .t-checkbox input"
+    },
+    "account": {
+      "selector": ".t-form-item__yhzh input",
+      "verified": true
+    },
+    "query_button": {
+      "selector": ".t-form-item__gmfmc button:has(svg.t-icon-root-list)",
+      "verified": true,
+      "note": "打开 客户信息查询 抽屉"
+    },
+    "customer_drawer": {
+      "container": ".customer-drawer.t-drawer--open",
+      "search_input": ".customer-drawer form input[placeholder='请输入'] >> nth=0",
+      "rows": ".customer-drawer tbody tr",
+      "select": "td:last-child span.button-text",
+      "close": ".customer-drawer .t-drawer__close-btn",
+      "columns": {
+        "name": 1,
+        "tax_id": 2,
+        "address": 4,
+        "phone": 5,
+        "bank": 6,
+        "account": 7
+      },
+      "verified": true
+    }
+  },
+  "seller": {
+    "name": {
+      "selector": ".t-form-item__xsfmc input",
+      "verified": true,
+      "disabled": true
+    },
+    "tax_id": {
+      "selector": ".t-form-item__xsfnsrsbh input",
+      "verified": true,
+      "disabled": true
+    }
+  },
+  "tax_mode_switch": {
+    "selector": ".switchContent .t-switch",
+    "checked_class": "t-is-checked",
+    "checked_means": "含税（列头 单价（含税）/金额（含税））",
+    "unchecked_means": "不含税（列头 单价（不含税）/金额（不含税））",
+    "verified": true
+  },
+  "lines": {
+    "add_row": {
+      "selector": "button:has-text('增行')",
+      "pick": "first",
+      "verified": true,
+      "note": "页面有 2 个增行（明细表/特定信息表），第一个是明细"
+    },
+    "row_template": "div.invoice-main-table tbody tr:nth-child({i1})",
+    "row_template_note": "2026-12-01 11:45 CDP 实勘改锚点：旧 tr:has(input.hwhyslwfwmc_{i}) 里的 hwhyslwfwmc_{i} 是库选择流程打在项目名称 input 上的临时 class，选中项目后一点数量格（t-input-number 聚焦重渲染）class 就没了 → 整行定位失效（R3 第六轮卡 qty 15s 的根因，留档 data/scout/cdp-probe-lines-table.json）。现在按主明细表 div.invoice-main-table（注意是连字符；支付信息表在 div.invoice-main__table，表头克隆在 .t-table__affixed-header-elm）的 tbody 第 N 行定位，{i1} = 行号 1 基（代码传 i1=i+1）。页面上 hwhyslwfwmc 只剩 th.t-table__th-hwhyslwfwmc（列 key）。列序号实测未变。",
+    "item_name": {
+      "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(3) input",
+      "verified": true,
+      "verified_at": "2026-12-01 11:45",
+      "note": "选中库内项目后值为 *简称*名称（实测 *会计咨询*代理记账服务）"
+    },
+    "item_more_button": {
+      "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(3) button.t-button--variant-outline",
+      "verified": true,
+      "verified_at": "2026-12-01 11:45",
+      "note": "t-icon-more，在 td3 的 div.xmmc_handle 内，打开 项目信息查询 抽屉"
+    },
+    "cells": {
+      "note": "按 td 序号定位（1-based，2026-12-01 实测未变）：1 checkbox | 2 序号 | 3 项目名称 | 4 规格型号 | 5 单位 | 6 数量(t-input-number) | 7 单价(t-input-number) | 8 金额 | 9 税率(readonly select) | 10 税额",
+      "spec": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(4) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      },
+      "unit": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(5) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      },
+      "qty": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(6) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      },
+      "price": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(7) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      },
+      "amount": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(8) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      },
+      "tax": {
+        "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(10) input",
+        "verified": true,
+        "verified_at": "2026-12-01 11:45"
+      }
+    },
+    "rate_select": {
+      "selector": "div.invoice-main-table tbody tr:nth-child({i1}) td:nth-child(9) input[placeholder='请选择']",
+      "verified": true,
+      "verified_at": "2026-12-01 11:45",
+      "note": "readonly；选项随项目带出（运输服务 9% → 0%/9%）；未选项目时 暂无数据。实测选中后值 6%"
+    },
+    "item_drawer": {
+      "container": ".invoice-project__drawer.t-drawer--open",
+      "search_input": ".invoice-project__drawer form input[placeholder='请输入'] >> nth=0",
+      "query_button": ".invoice-project__drawer button:has-text('查询')",
+      "rows": ".invoice-project__drawer tbody tr",
+      "select": "td:last-child span.button-text",
+      "close": ".invoice-project__drawer .t-drawer__close-btn",
+      "columns": {
+        "idx": 0,
+        "name": 1,
+        "rate": 2,
+        "spec": 3,
+        "price": 4,
+        "tax_flag": 5,
+        "code": 6,
+        "short_name": 7,
+        "unit": 8
+      },
+      "verified": true,
+      "note": "搜索为包含匹配；库内存在同名不同编码（国际货物运输服务 ×2）→ 按税率/编码消歧"
+    },
+    "specific_business_confirm": {
+      "dialog_text": "开票方式切换提醒",
+      "button": "button:has-text('继续添加')",
+      "verified": true,
+      "note": "库内项目若为特定业务（如 运输服务=货物运输服务），点 选择 后弹此框，需点 继续添加"
+    }
+  },
+  "freight_section": {
+    "title_text": "特定信息-货物运输服务",
+    "table": "table:has(th:has-text('运输工具种类'))",
+    "row": "table:has(th:has-text('运输工具种类')) tbody tr >> nth=0",
+    "columns": {
+      "vehicle_type_select": 1,
+      "vehicle_no": 2,
+      "origin": 3,
+      "destination": 4,
+      "cargo": 5
+    },
+    "vehicle_type_input": "td:nth-child(2) .t-select input[placeholder='请选择']",
+    "vehicle_type_options_prefix": ".t-popup.t-select__dropdown:visible li",
+    "vehicle_type_option_exact": {
+      "template": "^\\s*{text}\\s*$",
+      "verified": true
+    },
+    "vehicle_type_option_text": {
+      "铁路运输": "铁路运输",
+      "公路运输": "公路运输",
+      "水路运输": "水路运输",
+      "航空运输": "航空运输",
+      "管道运输": "管道运输",
+      "其他运输工具": "其他运输工具"
+    },
+    "verified": true
+  },
+  "remark": {
+    "selector": ".t-form__item:has(.t-form__label:has-text('备注')) textarea",
+    "verified": true,
+    "maxlength": 200
+  },
+  "payee": {
+    "selector": ".t-form__item:has(.t-form__label:has-text('收款人')) input",
+    "verified": true
+  },
+  "reviewer": {
+    "selector": ".t-form__item:has(.t-form__label:has-text('复核人')) input",
+    "verified": true
+  },
+  "totals": {
+    "total_with_tax": {
+      "regex": "价税合计（小写）：\\s*([\\d,]+\\.\\d{2})",
+      "verified": true
+    },
+    "total_ex_tax": {
+      "selector": ".total-amount__form .lower",
+      "regex": "￥\\s*([\\d,]+\\.\\d{2})",
+      "verified": true,
+      "verified_at": "2026-12-01 14:40",
+      "note": "实勘第八轮：合计区不是表格行，是 div.total-amount__form，三叶子 div.label「合计」/ div.tax-lower 税额合计 / div.lower 金额（不含税）合计，inner_text 顺序「合计 ￥0.06 ￥1.00」。旧 regex 在 body 文本上 合计\\s*￥ 第一个命中 .tax-lower（税额 0.06），导致不含税合计误读——按 class 读，不靠顺序。留档 data/scout/cdp-probe-totals-form.json"
+    },
+    "total_tax": {
+      "selector": ".total-amount__form .tax-lower",
+      "regex": "￥\\s*([\\d,]+\\.\\d{2})",
+      "verified": true,
+      "verified_at": "2026-12-01 14:40",
+      "note": "税额合计；_check_totals 对 rec['total_tax'] 勾稽（容差 0.05）。另：支付信息表 footer .invoice-main__table--footer 也有一个「合计¥0.00*」，不是本项"
+    }
+  },
+  "submit_button": {
+    "selector": "button:has-text('发票开具')",
+    "role_name": "发票开具",
+    "role_exact": true,
+    "verified": true,
+    "note": "页面底部 保存草稿 / 预览发票 / 发票开具；导航栏「蓝字发票开具」含子串，必须按 role+exact 匹配"
+  },
+  "submit_dialog": {
+    "container": {
+      "selector": ".t-dialog:visible",
+      "verified": false,
+      "note": "WP2 提交状态机依赖（点击后判定成功/阻断/扫脸都靠它）。平台有 ~20 个预渲染隐藏 .t-dialog，必须带 :visible；本项从未在活页面验过 → R3/R5 首次真跑核对"
+    },
+    "error_toast": {
+      "selector": ".t-message--error:visible, .t-notification--error:visible",
+      "verified": false,
+      "note": "只在提交后才可能出现，从未在活页面验过 → R3/R5 首次真跑核对"
+    },
+    "blocked_texts": {
+      "values": [
+        "开票失败"
+      ],
+      "verified": false,
+      "note": "风险预警/失败提示的兜底文案；risk_dialog.text 另算"
+    }
+  },
+  "face_verify_dialog": {
+    "text": "扫脸认证",
+    "app_radio": {
+      "selector": "input.t-radio-button__former[value='dzswjsm']",
+      "label": "电子税务局APP扫脸认证",
+      "verified": false
+    },
+    "national_radio": {
+      "selector": "input.t-radio-button__former[value='gjwlsfrz']",
+      "label": "国家网络身份认证APP扫脸认证",
+      "verified": false
+    },
+    "continue_button": "button:has-text('我已知晓，继续开票')",
+    "continue_button_exact": {
+      "selector": "button:visible",
+      "template": "^\\s*{text}\\s*$",
+      "text": "我已知晓，继续开票",
+      "verified": false
+    },
+    "verified": false,
+    "note": "预渲染弹窗，提交后可能出现（财务说约每月一次人脸）；出现即截图等待人工扫码，超时 SubmitUncertain"
+  },
+  "save_draft": {
+    "selector": "button:has-text('保存草稿')",
+    "verified": true
+  },
+  "preview": {
+    "button": {
+      "selector": "button:has-text('预览发票')",
+      "role_name": "预览发票",
+      "role_exact": true,
+      "verified": true,
+      "verified_at": "2026-12-02 10:35 CDP 附着已登录 Edge 实勘（票面已填未提交），留档 data/scout/cdp-probe-preview.json + 20261202-preview-probe.png",
+      "note": "页面底部 保存草稿 / 预览发票 / 发票开具 同排；get_by_role('button', name='预览发票') 实测唯一命中。预览流程只允许点此按钮和 close_button / close_fallback_button，容器内其他任何按钮一律不点"
+    },
+    "container": {
+      "selector": ".t-dialog.t-dialog--default:visible",
+      "title_text": "发票预览",
+      "verified": true,
+      "verified_at": "2026-12-02 10:35",
+      "note": "模态弹窗（t-dialog__modal-default），不开新标签页（点前后 contexts[0].pages 均为 1）；标题「发票预览」；内容为电子发票票面：购买方/销售方、明细行、合计、价税合计（大写/小写）、备注、开票人；发票号码显示「-」= 未分配号、未开具"
+    },
+    "close_button": {
+      "selector": ".t-dialog.t-dialog--default:visible .t-dialog__close",
+      "verified": true,
+      "verified_at": "2026-12-02 10:35",
+      "note": "右上角 ×（span.t-dialog__close，无 aria-label）；实测点后弹窗消失、票面输入值保留"
+    },
+    "close_fallback_button": {
+      "selector": ".t-dialog.t-dialog--default:visible button:has-text('关闭')",
+      "verified": true,
+      "verified_at": "2026-12-02 10:35",
+      "note": "弹窗底部唯一文字按钮「关闭」，作 × 失效时的兜底"
+    },
+    "forbidden_button_texts": [
+      "发票开具",
+      "确定",
+      "提交",
+      "开具"
+    ],
+    "container_wait_ms": 15000,
+    "settle_ms": 1500,
+    "note": "forbidden_button_texts 按【按钮文字】匹配（不是正文）：预览容器内若出现这些按钮文字，机器人绝不点击，直接关预览、退回只发票面截图并说明；正文含「开票人」属正常。预览任何失败（按钮找不到/弹窗不出/关不掉）一律降级为只发票面截图并继续，不得让申请单 failed"
+  },
+  "shot": {
+    "hide_during_shot": ["div.znhd-sdk-float-menu-wrapper", "iframe.znhd-sdk-iframe-box"],
+    "verified": true,
+    "verified_at": "2026-12-02 11:50 Chief 只读 CDP 探针（data/scout/20261202-widget-probe.json）",
+    "note": "截图时临时隐藏的元素：可见挂件 = div.znhd-sdk-float-menu-wrapper（position:fixed 浮动头像+未读角标，z-index 999999）压住预览弹窗右上角「发票号码：-」（未开具关键标识）和票面销售方税号/地址；iframe.znhd-sdk-iframe-box 是聊天对话框体（外层 overlay display:none 时 rect 0×0），11:26 探针误认成挂件——保留隐藏无害（对话框打开时其 iframe 在）。实现：add_style_tag 注入 visibility:hidden，截图后移除，零点击"
+  },
+  "clear_button": {
+    "selector": "button:has-text('清空重填')",
+    "confirm": ".t-popconfirm button:has-text('确定')",
+    "verified": true
+  },
+  "risk_dialog": {
+    "text": "风险预警",
+    "verified": false,
+    "note": "红色阻断，出现即失败不重试"
+  },
+  "success_dialog": {
+    "container": ".t-dialog:visible",
+    "text_markers": [
+      "发票下载PDF",
+      "发票号码"
+    ],
+    "invoice_no_regex": "发票号码[：:]\\s*(\\d{20})",
+    "fallback_invoice_no_regex": "\\b(\\d{20})\\b",
+    "verified": false,
+    "note": "预渲染：提交成功 → 邮件发送已成功/关闭/继续发送、二维码交付、发票下载PDF/OFD/下载为XML/发票打印、发票简要信息"
+  },
+  "success_page": {
+    "verified": false,
+    "invoice_no_regex": "数电发票号码\\s*[：:]\\s*(\\d{20})",
+    "title": "开票成功",
+    "markers": ["发票简要信息", "价税合计", "开票时间"],
+    "note": "W-CAP9：18:32 真机实证结果显示为整页（绿勾+发票简要信息+数电发票号码: 2644…，冒号前有空格）非弹窗；截图 data/scout/20261204-183258-submit-uncertain.png，DOM 待 _dump_once(submit-result) 留档校准"
+  },
+  "download": {
+    "pdf": {
+      "text": "发票下载PDF",
+      "selector": "button:has-text('发票下载PDF')",
+      "verified": false,
+      "note": "W-CAP9：整页成功页上这些是链接样式非 button，优先按文本 get_by_text 定位，selector 兜底"
+    },
+    "ofd": {
+      "text": "发票下载OFD",
+      "selector": "button:has-text('发票下载OFD')",
+      "verified": false
+    },
+    "xml": {
+      "text": "下载为XML",
+      "selector": "button:has-text('下载为XML')",
+      "verified": false
+    }
+  },
+  "email_delivery": {
+    "entry_button": {
+      "text": "邮箱交付",
+      "selector": "button:has-text('邮箱交付')",
+      "verified": false
+    },
+    "email_input": {
+      "selector": ".t-dialog:visible input[placeholder='请输入电子邮箱账号']",
+      "verified": false
+    },
+    "confirm": {
+      "selector": ".t-dialog:visible button.t-button--theme-primary:has-text('确定')",
+      "verified": false
+    },
+    "success_text": "邮件发送已成功",
+    "note": "税局平台代发邮件，不需要本地 SMTP"
+  },
+  "submit_timeout_ms": 30000
+}

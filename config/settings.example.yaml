@@ -1,0 +1,169 @@
+# ===== 自动开票机器人 配置模板（W-CAP20 新结构，2026-12）=====
+# 复制为 settings.yaml 后填写。敏感值（密码/secret）不要写在这里，用:
+#   .venv\Scripts\python.exe runner.py secret set <key>
+# keyring 服务名固定 "invoice-bot"。
+
+feishu:
+  app_id: "cli_xxxxxxxxxxxx"          # 开放平台 自建应用 App ID
+  app_secret_key: "feishu/app_secret"  # keyring 里的 key，不是 secret 本身
+  confirm_keyword: "确认"              # 群内回复此词 → parsed 进入 confirmed；**群里回复必须 @机器人**（权限 im:message.group_at_msg 限制，不带 @ 飞书不推）
+  # W-CONFIRM-REMOVE：确认环节已取消——申请解析成功即自动开始填票（本键保留作回滚开关）：
+  # confirm_required: true  # true = 回到旧流程「等财务回确认才开始」；缺省 false = 建单即入队
+  allowed_chats: []                    # 群白名单 oc_xxx；留空 = 机器人所在所有群；否则填 ["oc_xxx", ...]
+  allow_group_invoice: true            # 群里 @机器人 也接受开票申请；false = 只听私聊
+  allowed_users: []                    # 允许【私聊】开票的 open_id 白名单；留空 = 应用可用范围内任何人（建议填财务）
+  approve_keyword: "Y"                 # 复核词：机器人发预览截图后，复核人回此词才点"发票开具"（与 confirm_keyword 不能相同）
+  # 复核人白名单 = 全局 finance_open_ids ∪ 各主体 finance_open_ids + approvers。
+  # 申请人不在复核名单里（申请可以自己确认，开票必须财务批）。
+  # 【必填】财务 open_id（全局）：接收验证码群通知 + 复核（Y）；并集为空 validate_settings 直接报错。
+  finance_open_ids: ["ou_xxxxxxxx"]
+  approvers: []                        # 额外复核人 open_id，例如 ["ou_finance_backup"]
+  reply_in_thread: true                # 群内回复走话题，不刷屏
+  # W-QueueLock（12-11）：忙碌提示开关——忙碌时新申请登记卡片改「排队版」、开工/点选/
+  # 取码求助消息带短号与申请人；false = 回到现状文案
+  queue_notice: true
+  bot_name: "自动开票机器人"           # 机器人群内显示名（文案里 @它 用）
+  user_entity_defaults: {}             # 私聊不写主体时按发信人默认：{"ou_xxxx": "zhuhai_a"}
+
+# ===== 台账：飞书多维表只读镜像（本地 ledger.jsonl 仍是唯一事实来源）=====
+bitable:
+  enabled: false
+  app_token: ""                        # URL https://xxx.feishu.cn/base/<app_token>?table=<table_id>
+  table_id: ""
+  # 列名口径（W-CAP21 ③）：字段接口读不到线上列名时的兜底。legacy=旧列名（默认）；
+  # 表侧完成财务化改名后置 finance。正常情况按线上实况自适应，此项只是保险。
+  field_naming: "legacy"
+
+tax:
+  portal_url: "https://etax.guangdong.chinatax.gov.cn:8443/"
+  headless: false                      # 必须可见窗口（滑块/人脸/人工复核）
+  browser_channel: "msedge"            # msedge | chrome | bundled
+  cdp_port:                            # 例：9222；留空表示不接管
+  keepalive_sec: 300
+  allow_real_issue: false              # 真实开具硬闸：false 停在「发票开具」前不提交
+  captcha_record: false
+  captcha_thinking: off
+  # auto_relogin: false
+  sms_code_timeout_sec: 300
+  # W-CodeFirst（12-11）：群通道先独占等待 N 秒——窗内拿到群码一条私聊都不发；
+  # 超窗仍无码才发私聊求助，之后两路并行先到先用（总时限仍是 sms_code_timeout_sec）
+  sms_group_first_sec: 60
+  # ===== W-CAP22 步骤1：取码新鲜度 + 锁定防护 =====
+  sms_click_skew_sec: 2               # 取码时间下界 = 点击「获取验证码」时刻 − 容差（秒）
+  sms_stop_remaining: 3               # 税局「还剩余 N 次」N ≤ 此值 → 不再重取立即失败
+  sms_wrong_max_per_hour: 2           # 每自然人每小时验证码错误上限，超出冷却 60 分钟
+  # ===== W-CAP22 步骤 3：会话模式（缺省 persistent = 旧行为不变）=====
+  # on_demand = 每单「查身份 → 需要才登录 → 开票 → 退出复核」；打开时必须同时：
+  #   keepalive_sec: 0（关保活探测）、auto_relogin: false（关静默自动重登），否则 validate 报错
+  # session_mode: "on_demand"
+  # logout_confirm_timeout_sec: 2      # 点「退出登录」后等确认框秒数（定标：真机不出现）
+  # logout_land_timeout_sec: 15        # 等退出落点秒数（门户 / 或 tpass；仍停 /loginb = 失败）
+  # ===== W-CAP22 步骤 5 小包：点选验证码可靠性（缺省不变）=====
+  # 路由表：只认传输类失败（HTTP 429/5xx、超时、内容非 JSON）换下一条；字读错原路由重采。
+  # 17:27 实测可用：zai/api_key_vlm3、zai/api_key（glm-5.3-flash）、glm-5.4+zai/api_key_vlm3
+  # captcha_routes:
+  #   - { model: "glm-5.3-flash", key_ref: "zai/api_key_vlm3" }
+  #   - { model: "glm-5.3-flash", key_ref: "zai/api_key" }
+  #   - { model: "glm-5.4",       key_ref: "zai/api_key_vlm3" }
+  # captcha_vote_rounds: 3             # 读题面 3 次并发投票，按位取多数；三次全不同=难字不点
+  # captcha_vote_timeout_sec: 12       # 投票单次调用超时秒数
+  # ===== W-HUMAN1：人工辅助点选（默认全关，关=现状逐字不变）=====
+  # 自动点选用尽后把题面条+烙编号底图私信发名单内协助人，对方回「1 5 4 2」式顺序代点；
+  # 点选通过即停在短信步之前并退出登录，绝不发验证码。open_id 生产值由 Chief 填。
+  # captcha_human_assist: false
+  # captcha_human_assist_open_ids: []  # 协助人 open_id（独立键，不复用 natural_persons 映射）
+  # captcha_human_assist_timeout_sec: 300   # 每轮等回复上限（30–900）
+  # captcha_human_assist_max_cands: 8  # 候选框上限（4–10）
+  # captcha_human_assist_stop_after_pass: false  # W-CONFIRM-REMOVE：false（默认/生产）=点选通过即继续取短信码登录；true=演练口径（停在短信步之前并退出）
+  face_scan_timeout_sec: 300
+  min_action_delay_ms: 300
+  max_action_delay_ms: 1200
+  locale: "zh-CN"
+  viewport: { width: 1440, height: 900 }
+
+# ===== 自然人（办税员账号）：账密与取码群挂在这里 =====
+natural_persons:
+  - person_id: "zhangsan"              # 唯一短 id（entities 通过 person_id 引用）
+    name: "张三"                        # 办税员姓名（身份切换按名+税号复核用，可空）
+    username: "张三"                     # 办税员 用户名/身份证号/手机号（登录框 2）
+    password_key: "zhangsan/password"  # keyring key（登录框 3）
+    code_chat_id: ""                   # 该自然人的「验证码接收中心」群 chat_id（可回落 login.code_chat_id）
+    login_role: "开票员"                # 该自然人登录时选的身份（可省，回落 tax 全局）
+    # 【W-CAP22 必填】该自然人的发码机器人（app_id 从「验证码接收中心」群消息里抄；
+    # 登记名必须包含该自然人姓名的末两字，如「张敏的手机」）。未登记 → 登录自检失败不进登录页。
+    code_senders:
+      - app_id: "cli_xxxxxxxxxxxxxxxx"   # 占位：换成真实发码机器人 app_id
+        name: "张三的手机"
+    # 【R-023】申请人 open_id → 自然人映射（申请人是这个人 → 用该自然人账号登录）；
+    # 同一 open_id 只能映射一个自然人
+    feishu_open_ids: []
+  # - person_id: "lisi"
+  #   name: "李四"
+  #   username: "李四"
+  #   password_key: "lisi/password"
+  #   code_chat_id: ""
+
+# ===== 主体（法人）清单：挂 person_id，不再内联账密 =====
+entities:
+  - entity_id: "zhuhai_a"              # 唯一短 id，用于目录名 / 命令行
+    name: "珠海XX科技有限公司"           # 群消息里可按名称匹配主体
+    aliases: ["XX科技"]                   # 群消息里的简称；建议必填，匹配更稳
+    tax_id: "91440400XXXXXXXXXX"       # 统一社会信用代码（登录框 1 + 身份切换按此选行）
+    person_id: "zhangsan"              # 【必填其一】用哪个自然人账号登录（悬空 validate_settings 报错）
+    # 【R-023】该主体的其他可登录自然人（主 person_id 不变）；
+    # 申请人映射命中且在名单内 → 用其账号，否则主自然人
+    also_person_ids: []
+    # username / password_key 仅旧结构兼容；新结构不要写
+    finance_open_ids: []               # 主体额外财务（可空，与全局 finance_open_ids 取并集）
+    default_invoice_type: "general"    # special | general
+    default_price_includes_tax: true   # 群消息未写"含税：是/否"时的口径
+    is_default: true                   # 群消息未指明主体时使用；全局只能一个 true
+    # 项目清单/别名/税率建议放 config/items.<entity_id>.yaml（items scan --write 生成），
+    # 这里可留空回退内联：
+    items: []
+    item_aliases: {}
+    item_rates: {}
+    # default_tax_rate: 0.13
+    # login_role: "开票员"             # 主体级登录身份（可省，回落自然人 → 全局）
+  # - entity_id: "zhuhai_b"
+  #   name: "珠海YY贸易有限公司"
+  #   tax_id: "91440400YYYYYYYYYY"
+  #   person_id: "lisi"
+  #   default_invoice_type: "special"
+  #   is_default: false
+
+# ===== 登录取短信码（路 C）：全局默认取码群 =====
+login:
+  # natural_persons 各自配了 code_chat_id 的不必再配这里；这里是回落值。
+  code_chat_id: ""
+
+paths:
+  root: "."                            # 相对本文件所在目录的上级
+  selectors_dir: "config/selectors"
+  data_dir: "data"
+  logs_dir: "logs"
+  ledger_file: "ledger.jsonl"
+  # taskctl 任务登记（purge 并发守卫优先读；置空 = 只走命令行兜底探测）
+  taskctl_registry: "C:\\Users\\<user>\\AppData\\Local\\DSH-maintenance\\taskctl\\tasks.json"
+
+deliver:
+  email:
+    enabled: false
+    smtp_host: "smtp.exmail.qq.com"
+    smtp_port: 465
+    smtp_ssl: true
+    from: "finance@example.com"
+    password_key: "smtp/password"      # keyring key
+  feishu_reply_pdf: true               # 开票后在原群回帖附 PDF
+
+  # R-021 登录时间窗（缺省即开启；enabled: false + 重启 listener = 回滚）
+  login_window:
+    enabled: true
+    start: "09:15"        # 周一至周五 09:15:00 起允许登录（Asia/Shanghai）
+    end: "18:15"          # 18:15:00 后窗外；窗内开始的整单允许做完
+    weekdays_only: true   # 周末一律窗外；法定节假日暂不处理
+
+  # R-022 自然人小时登录额度（缺省 4；风控绝对上限 5，留 1 次给财务本人手动登录）
+  # 滚动 60 分钟内「登录 + 账号内切换」计数（session_events 的 login_attempt/switch）；
+  # 满了该自然人的单挂「待登录」，名额空出自动续跑，不计失败不告警
+  login_hourly_max: 4

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "formula_fields": [
+    {"name": "开票月份", "type": "formula", "description": "按开票时间归到哪个月，用于按月汇总",
+     "expression": "IF(ISBLANK([开票时间]), \"\", TEXT([开票时间], \"YYYY-MM\"))"},
+    {"name": "税率", "type": "formula", "description": "税额 ÷ 不含税金额；税额为 0 显示「免税」。一张发票含多种税率时显示的是综合税率",
+     "expression": "IF(ISBLANK([不含税金额]), \"\", IF([不含税金额] = 0, \"\", IF([税额] = 0, \"免税\", TEXT(ROUND([税额] / [不含税金额] * 100, 2), \"0.##\") & \"%\")))"}
+  ],
+  "views": [
+    {"name": "开票台账", "type": "grid",
+     "visible": ["申请单号", "状态", "开票时间", "发票号码", "开票主体", "购买方", "购买方税号", "发票类型",
+                 "开票项目", "税收分类", "税率", "不含税金额", "税额", "价税合计", "交付方式", "交付时间",
+                 "发票PDF", "开票人", "申请人", "申请时间", "备注", "业务单据号", "发票OFD", "发票XML"],
+     "filter": {"logic": "or", "conditions": [["测试单", "==", false], ["发票号码", "non_empty", null]]},
+     "group": [],
+     "sort": [{"field": "开票时间", "desc": true}, {"field": "申请时间", "desc": true}]},
+    {"name": "按月汇总", "type": "grid",
+     "visible": ["申请单号", "开票月份", "开票时间", "发票号码", "开票主体", "购买方", "税率", "不含税金额",
+                 "税额", "价税合计", "发票PDF"],
+     "filter": {"logic": "or", "conditions": [["测试单", "==", false], ["发票号码", "non_empty", null]]},
+     "group": [{"field": "开票月份", "desc": true}],
+     "sort": [{"field": "开票时间", "desc": true}]},
+    {"name": "按购买方", "type": "grid",
+     "visible": ["申请单号", "购买方", "购买方税号", "开票时间", "发票号码", "开票主体", "开票项目", "税率",
+                 "不含税金额", "税额", "价税合计", "交付时间"],
+     "filter": {"logic": "or", "conditions": [["测试单", "==", false], ["发票号码", "non_empty", null]]},
+     "group": [{"field": "购买方", "desc": false}],
+     "sort": [{"field": "开票时间", "desc": true}]},
+    {"name": "按开票主体", "type": "grid",
+     "visible": ["申请单号", "开票主体", "开票时间", "发票号码", "购买方", "开票项目", "税率", "不含税金额",
+                 "税额", "价税合计"],
+     "filter": {"logic": "or", "conditions": [["测试单", "==", false], ["发票号码", "non_empty", null]]},
+     "group": [{"field": "开票主体", "desc": false}],
+     "sort": [{"field": "开票时间", "desc": true}]},
+    {"name": "待处理与异常", "type": "grid",
+     "visible": ["申请单号", "状态", "申请时间", "申请人", "开票主体", "购买方", "开票项目", "价税合计",
+                 "确认人", "复核人", "错误信息", "预览截图", "最后处理时间"],
+     "filter": {"logic": "and",
+                "conditions": [["状态", "intersects", ["待确认", "已确认", "已填写", "待切换主体", "已开票", "失败", "待人工核实"]]]},
+     "group": [],
+     "sort": [{"field": "申请时间", "desc": false}]}
+  ]
+}

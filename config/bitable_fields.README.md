@@ -1,0 +1,1 @@
+- bitable_fields.json v2（2026-12-04，W-BIT2）：回滚 = 恢复 git 历史 `c20929f:config/bitable_fields.json`（v1，23 列）。真实多维表的「创建/更新时间」是飞书系统字段（保留不改），v2 的申请/最后处理时间为普通 datetime 列，由 ledger created_at/updated_at 写入。

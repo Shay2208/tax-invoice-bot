@@ -1,0 +1,144 @@
+{
+  "_meta": {
+    "page": "数电票平台 红字发票开具 / 红字信息确认单录入（TDesign，预期与蓝字同栈）",
+    "platform_url": "https://dppt.guangdong.chinatax.gov.cn:8443",
+    "verified_at": null,
+    "status": "UNSURVEYED —— 全部未实勘，仅有预期键名占位",
+    "legend": {
+      "verified": "true=实勘命中；false=按平台同栈推断，R9 scout 后逐项核对再翻 true",
+      "notes": "本文件为 WP8 骨架占位。所有 selector 均为**预期键名**，值可能全错，禁止直接用于生产。R9 需在有登录态的机器上跑 `python runner.py scout red --entity <id>` 导出 DOM 固化。"
+    },
+    "flow": "红字发票开具 → 红字信息确认单录入 → 按发票号码查询 → 预览 → 选择 → 提交（方案 §4.3）",
+    "dependency": "bot/tax_red.py 当前一律 raise ScoutRequired；固化本文件后按 tax_blue.py 结构补实现即可，不改函数签名"
+  },
+
+  "entry": {
+    "red_issue_url": {
+      "value": null,
+      "verified": false,
+      "note": "预期：红字发票开具入口直达 URL，需实勘"
+    },
+    "issue_button": {
+      "selector": "button:has-text('红字发票开具')",
+      "verified": false,
+      "note": "预期：首页 发票业务 → 红字发票开具"
+    },
+    "confirm_doc_button": {
+      "selector": "button:has-text('红字信息确认单录入')",
+      "verified": false,
+      "note": "预期：确认单录入入口"
+    }
+  },
+
+  "query": {
+    "ref_invoice_input": {
+      "selector": ".t-form-item:has(.t-form__label:has-text('发票号码')) input",
+      "verified": false,
+      "note": "预期：原蓝字发票号码输入框"
+    },
+    "query_button": {
+      "selector": "button:has-text('查询')",
+      "verified": false
+    },
+    "result_row": {
+      "selector": "tbody tr",
+      "verified": false,
+      "note": "预期：查询结果行；需回读发票号/金额/购买方与原票对齐"
+    },
+    "result_columns": {
+      "invoice_no": 1,
+      "buyer_name": 2,
+      "amount": 3,
+      "verified": false,
+      "note": "预期列序号，实勘后核对"
+    },
+    "empty_hint": {
+      "text": "未查询到",
+      "verified": false,
+      "note": "预期：查不到原票时的提示文案"
+    }
+  },
+
+  "red_reason": {
+    "input": {
+      "selector": ".t-form-item:has(.t-form__label:has-text('红字原因')) textarea",
+      "verified": false,
+      "note": "预期：红冲原因输入（自由文本，D-4 未定枚举，见 parser.red_reason）"
+    },
+    "reason_select": {
+      "selector": null,
+      "verified": false,
+      "note": "预期：若平台是下拉枚举而非自由文本，实勘后补。D-4 财务未答复枚举项，先按自由文本"
+    }
+  },
+
+  "preview": {
+    "preview_button": {
+      "selector": "button:has-text('预览')",
+      "verified": false
+    },
+    "container": {
+      "selector": ".t-dialog:visible",
+      "verified": false,
+      "note": "预期：预览弹窗；平台有 ~20 个预渲染隐藏 .t-dialog，必须带 :visible"
+    },
+    "confirm_select": {
+      "selector": "button:has-text('选择')",
+      "verified": false,
+      "note": "预期：预览后确认选择该确认单"
+    }
+  },
+
+  "submit_button": {
+    "selector": "button:has-text('提交')",
+    "role_name": "提交",
+    "role_exact": true,
+    "verified": false,
+    "note": "预期：提交按钮。**点一次后绝不重试**（方案 §2 决策 3），实勘时务必确认 exact 匹配口径"
+  },
+
+  "submit_dialog": {
+    "container": {
+      "selector": ".t-dialog:visible",
+      "verified": false
+    },
+    "error_toast": {
+      "selector": ".t-message--error:visible, .t-notification--error:visible",
+      "verified": false
+    },
+    "blocked_texts": {
+      "values": ["提交失败"],
+      "verified": false,
+      "note": "预期：平台阻断文案兜底"
+    }
+  },
+
+  "success_dialog": {
+    "text_markers": ["红字发票", "发票号码"],
+    "invoice_no_regex": "发票号码[：:]\\s*(\\d{20})",
+    "fallback_invoice_no_regex": "\\b(\\d{20})\\b",
+    "verified": false,
+    "note": "预期：提交成功弹窗抓红字发票号"
+  },
+
+  "face_verify_dialog": {
+    "text": "扫脸认证",
+    "continue_button": "button:has-text('我已知晓，继续开票')",
+    "verified": false,
+    "note": "预期：红字提交也可能触发扫脸（与蓝字同平台）"
+  },
+
+  "risk_dialog": {
+    "text": "风险预警",
+    "verified": false
+  },
+
+  "totals": {
+    "total_with_tax": {
+      "regex": "价税合计（小写）：\\s*([\\d,]+\\.\\d{2})",
+      "verified": false
+    }
+  },
+
+  "submit_timeout_ms": 30000
+}

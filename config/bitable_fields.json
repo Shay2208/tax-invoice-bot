@@ -1,0 +1,59 @@
+[
+  {"name": "申请单号", "type": "text", "description": "机器人受理申请时生成的流水号，一张申请单一个编号"},
+  {"name": "开票主体", "type": "text", "legacy_names": ["主体"], "description": "开票主体，即我方开票公司（销方）"},
+  {"name": "状态", "type": "select", "multiple": false, "description": "申请单进度：待确认→已确认→已填写→已开票→已交付；失败、待人工核实需财务处理；已取消为作废单", "options": [
+    {"name": "待确认", "hue": "Orange", "lightness": "Light"},
+    {"name": "已确认", "hue": "Blue", "lightness": "Light"},
+    {"name": "待切换主体", "hue": "Yellow", "lightness": "Light"},
+    {"name": "待登录", "hue": "Yellow", "lightness": "Dark"},
+    {"name": "已填写", "hue": "Turquoise", "lightness": "Light"},
+    {"name": "已开票", "hue": "Green", "lightness": "Light"},
+    {"name": "已交付", "hue": "Green", "lightness": "Dark"},
+    {"name": "失败", "hue": "Red", "lightness": "Light"},
+    {"name": "待人工核实", "hue": "Red", "lightness": "Dark"},
+    {"name": "已取消", "hue": "Gray", "lightness": "Light"}
+  ]},
+  {"name": "申请来源", "type": "text", "legacy_names": ["来源"], "description": "群聊 / 私聊 / inbox 文件"},
+  {"name": "申请群", "type": "text", "description": "申请所在会话 chat_id（Q4：先存 id，要群名需 im:chat:readonly）"},
+  {"name": "申请人", "type": "user", "multiple": false, "description": "提交开票申请的同事"},
+  {"name": "确认人", "type": "user", "multiple": false, "description": "回「确认」的 open_id（confirmed_by）"},
+  {"name": "复核人", "type": "user", "multiple": false, "description": "回 Y/N 的财务 open_id（approved_by，W-BIT2 新采集）"},
+  {"name": "测试单", "type": "checkbox", "legacy_names": ["测试"], "description": "测试单标记；正式台账不显示测试单"},
+  {"name": "购买方", "type": "text", "description": "发票抬头（客户全称）"},
+  {"name": "购买方税号", "type": "text", "description": "客户的纳税人识别号"},
+  {"name": "发票类型", "type": "select", "multiple": false, "legacy_names": ["票类"], "description": "数电票（普通发票）或数电票（增值税专用发票）", "options": [
+    {"name": "数电票（普通发票）", "hue": "Blue", "lightness": "Light"},
+    {"name": "数电票（增值税专用发票）", "hue": "Purple", "lightness": "Light"}
+  ]},
+  {"name": "业务类型", "type": "select", "multiple": false, "options": [
+    {"name": "无", "hue": "Gray", "lightness": "Light"},
+    {"name": "货物运输服务", "hue": "Blue", "lightness": "Light"},
+    {"name": "建筑服务", "hue": "Yellow", "lightness": "Light"},
+    {"name": "不动产经营租赁服务", "hue": "Green", "lightness": "Light"},
+    {"name": "旅客运输服务", "hue": "Turquoise", "lightness": "Light"}
+  ]},
+  {"name": "开票项目", "type": "text", "legacy_names": ["项目明细"], "description": "每行：项目名称 × 数量 × 单价 @税率 = 价税合计"},
+  {"name": "金额口径", "type": "select", "multiple": false, "legacy_names": ["含税口径"], "description": "申请时写的金额是含税还是不含税（未注明按不含税）", "options": [
+    {"name": "含税", "hue": "Blue", "lightness": "Light"},
+    {"name": "不含税", "hue": "Green", "lightness": "Light"}
+  ]},
+  {"name": "业务单据号", "type": "text", "legacy_names": ["单据号"], "description": "申请人填写的业务单据号（如合同号、结算单号），可空"},
+  {"name": "备注", "type": "text", "description": "申请人填写的备注，或作废、补交付等处理说明"},
+  {"name": "不含税金额", "type": "number", "description": "发票金额（不含税）", "style": {"type": "currency", "precision": 2, "currency_code": "CNY"}},
+  {"name": "税额", "type": "number", "description": "发票税额", "style": {"type": "currency", "precision": 2, "currency_code": "CNY"}},
+  {"name": "价税合计", "type": "number", "description": "发票总金额（价税合计）", "style": {"type": "currency", "precision": 2, "currency_code": "CNY"}},
+  {"name": "发票号码", "type": "text", "description": "税务平台开出的数电票号码（20 位）", "style": {"type": "plain"}},
+  {"name": "开票时间", "type": "datetime", "description": "发票开具成功的时间（取自票面）", "style": {"format": "yyyy-MM-dd HH:mm"}},
+  {"name": "开票人", "type": "text", "description": "税局实际开票人（读自发票 XML）"},
+  {"name": "税收分类", "type": "text", "description": "票面上的税收分类（读自发票 XML），如「生产生活服务」"},
+  {"name": "发票PDF", "type": "attachment", "description": "发票 PDF 文件，可直接转发客户"},
+  {"name": "发票OFD", "type": "attachment", "description": "发票 OFD 版式文件（报销入账用）"},
+  {"name": "发票XML", "type": "attachment", "description": "发票 XML 数据文件（财务系统入账、查验用）"},
+  {"name": "预览截图", "type": "attachment", "description": "preview_screenshot（bitable_image 上传）"},
+  {"name": "交付方式", "type": "text", "description": "发票送达客户的方式，如「飞书附件（PDF）」「税局邮箱代发」"},
+  {"name": "交付时间", "type": "datetime", "description": "发票文件送达客户的时间", "style": {"format": "yyyy-MM-dd HH:mm"}},
+  {"name": "票面截图", "type": "attachment"},
+  {"name": "错误信息", "type": "text", "description": "开票失败原因（仅失败、待人工核实时有内容）"},
+  {"name": "申请时间", "type": "datetime", "description": "申请提交的时间", "style": {"format": "yyyy-MM-dd HH:mm"}},
+  {"name": "最后处理时间", "type": "datetime", "description": "台账里该申请单最后一次更新的时间", "style": {"format": "yyyy-MM-dd HH:mm"}}
+]

@@ -1,0 +1,38 @@
+{
+  "_说明": "开票请求模板。复制到 data/inbox/ 下改名为 <任意>.json，然后: .venv\\Scripts\\python.exe runner.py inbox add data/inbox/<任意>.json  → runner.py confirm <request_id>  → runner.py run <request_id> [--dry-run]",
+  "_填写规则": [
+    "entity_id: settings.yaml 里的主体 id",
+    "invoice_type: general(普票) | special(专票，buyer 的 address/phone/bank/account 必填)",
+    "price_includes_tax: true=单价含税(票面'含税'开关打开) | false=不含税；财务答复'看具体业务'，务必写明",
+    "lines[].name: 必须是税局项目信息维护库里的名称（见 settings.yaml entities[].items），或经 item_aliases 映射；tax_rate 写期望税率，与库不一致会被拦截；免税写 0 或 \"免税\"",
+    "lines[] 的 amount / tax / amount_with_tax 与三项合计不用填，程序自动回算并勾稽",
+    "运输服务(9%) 在税局是'特定业务-货物运输服务'：business_type 写 freight 并填 freight 5 项（都是必填）；运输工具种类只能六选一",
+    "备注 ≤200 字；ref_no 台账用（单据号/运单号）"
+  ],
+  "entity_id": "demo_logistics",
+  "invoice_type": "general",
+  "price_includes_tax": false,
+  "ref_no": "YD-20261128-0001",
+  "buyer": {
+    "name": "深圳XX客户有限公司",
+    "tax_id": "91440300MA5XXXXXXX",
+    "email": "ap@customer.com",
+    "address": "广东省深圳市南山区科技园XX路1号",
+    "phone": "0755-88888888",
+    "bank": "招商银行深圳科技园支行",
+    "account": "123456789012345"
+  },
+  "lines": [
+    { "name": "运输服务", "spec": "", "unit": "车", "qty": 1, "price": 10000.00, "tax_rate": 0.09 }
+  ],
+  "business_type": "freight",
+  "freight": {
+    "vehicle_type": "公路运输",
+    "vehicle_no": "粤C12345",
+    "origin": "珠海",
+    "destination": "深圳",
+    "cargo": "日用品"
+  },
+  "remark": "运单 YD-20261128-0001",
+  "_免税示例行": { "name": "国际货物运输服务", "qty": 1, "price": 5000.00, "tax_rate": 0 }
+}

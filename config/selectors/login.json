@@ -1,0 +1,195 @@
+{
+  "_meta": {
+    "page": "全国统一规范电子税务局 广东 多合一登录 (tpass)",
+    "captured_at": "2026-11-28",
+    "captured_from": "https://tpass.guangdong.chinatax.gov.cn:8443/#/login",
+    "how": "browser-skill live DOM inspection, no login state needed",
+    "legend": "verified=true 已在活页面核对；verified=false 为推断，probe-selectors 会标红"
+  },
+  "home": {
+    "url_pattern": "etax.guangdong.chinatax.gov.cn:8443",
+    "login_button": {
+      "verified": true,
+      "selector": "button, a, span",
+      "text": "登录",
+      "note": "首页 header 是 TDesign；'登录' 是三层 <span data-v-760405d0>登录</span>（非 button/a），用 selector+精确文本过滤后点最内层。实测 2026-11-28 msedge"
+    },
+    "quick_link_blue_issue": {
+      "verified": true,
+      "selector": "a",
+      "text": "蓝字发票开具",
+      "note": "首页 '常用功能' 区块，登录后可用"
+    }
+  },
+  "login_page": {
+    "url_pattern": "tpass.guangdong.chinatax.gov.cn",
+    "title_contains": "多合一",
+    "ready_selector": {
+      "verified": true,
+      "selector": "input.el-input__inner[placeholder=\"统一社会信用代码/纳税人识别号\"]"
+    },
+    "tab_enterprise": {
+      "verified": true,
+      "selector": "div.el-tabs__item",
+      "text": "企业业务",
+      "note": "默认已选中，保险起见仍点一次"
+    },
+    "tax_id": {
+      "verified": true,
+      "selector": "input.el-input__inner[placeholder=\"统一社会信用代码/纳税人识别号\"]",
+      "note": "type=text，位于 .el-autocomplete.creditCode 内，可能出现下拉建议，填后按 Escape"
+    },
+    "username": {
+      "verified": true,
+      "selector": "input.el-input__inner[placeholder=\"居民身份证号码/手机号码/用户名\"]",
+      "note": "type=text"
+    },
+    "password": {
+      "verified": true,
+      "selector": "input.el-input__inner[placeholder=\"个人用户密码\"]",
+      "note": "type=password maxlength=20；密码框右侧有眼睛图标"
+    },
+    "submit": {
+      "verified": true,
+      "selector": "button.el-button.loginCls.el-button--primary",
+      "text": "登录"
+    },
+    "slider": {
+      "verified": true,
+      "dialog": "div.el-dialog__wrapper.slide-verify-new",
+      "container": "div.drag",
+      "handle": "div.handler",
+      "text": "div.drag_text",
+      "text_value": "请按住滑块，拖动到最右边",
+      "visibility": "conditional",
+      "note": "初始 0×0 不可见；填密码后或失败后出现。类型=拖到最右端，非拼图。拖动前须等 handle 可见且有宽度。D-R6-7：弹窗（el-dialog 包裹层）可能延迟弹出——11:20 真机 2.5s 没等到把手、盲点「登录」被弹窗拦截；dialog 选择器用于「弹窗在但把手没检出」的判停"
+    },
+    "notice_modal": {
+      "verified": true,
+      "selector": "text=我知道了",
+      "note": "平台公告弹窗（如 2026-11-27 实名认证通知），出现则关闭"
+    },
+    "click_captcha": {
+      "verified": true,
+      "selector": "text=请依次点击",
+      "note": "2026-11-28 12:52 实勘：账密提交后先弹通付盾光笔点选验证码（'请依次点击：光 笔 良 验'，按钮'确定'）。W-CAP12：自动识别+点击已接入（失败回退人工）。以下 4 选择器来源 2026-12-04 click-captcha.dom.json（复核 12-06），未在活页面重核 → 内层项 verified:false",
+      "probe_text": "请依次点击",
+      "dump_root_hint": ".el-dialog, .el-message-box, .tcaptcha, .captcha, [class*=captcha], [class*=verify]",
+      "root": "#tpass-captcha",
+      "tip_img": {"verified": false, "selector": "#tpass-captcha-tip-img", "note": "题面条 img（src base64）；W-CAP12 复审 I 统一基准"},
+      "bg_img": {"verified": false, "selector": "#tpass-captcha-slider-bg-img", "note": "底图 img（原图 550×330）；坐标换算与记录器真值同源，都用它的 getBoundingClientRect"},
+      "mask": {"verified": false, "selector": "#bg-img-click-mask", "note": "点击遮罩（记录器监听 + 让路检查用）"},
+      "confirm": {"verified": false, "selector": "#tpass-captcha .click-confirm-btn", "note": "确定按钮；兜底按文字「确定」且限定在 root 内（复审 G）"}
+    },
+    "sms_code": {
+      "verified": false,
+      "selector": "input.el-input__inner[placeholder*=\"验证码\"]",
+      "note": "提交=「登录」主按钮（复用 login_page.submit，15:05 截图实证短信步无「确定」）；旧 confirm_button el-button「确定」选择器作废已删（W-CAP6 A）",
+      "error_pattern": "验证码.{0,12}(错误|有误|不正确|失效|过期)|(错误|有误|不正确|失效|过期).{0,8}验证码"
+    },
+    "role_select": {
+      "verified": true,
+      "dialog": "div.el-dialog__wrapper",
+      "title": {"selector": ".el-dialog__title", "text": "身份类型选择"},
+      "option": {"selector": "label.el-radio"},
+      "confirm": {"selector": ".el-dialog__footer button.el-button--primary", "text": "确认"},
+      "dump_root_hint": ".el-dialog",
+      "note": "2026-12-04 18:12 真机首现（W-CAP7 ⑦）留 DOM；2026-12-06 19:11 W-CAP12 真机一次通过（自动选开票员），留档 data/scout/role-select.dom.json 逐项比对选择器命中（办税员 radio value=03 / 开票员 value=09 / 确认=footer primary）→ verified 翻 true；用户定默认选开票员（tax.login_role）"
+    },
+    "face_qr": {
+      "verified": false,
+      "selector": "img[src*=\"qrcode\"], canvas",
+      "note": "人脸核验二维码；无法自动化，退化为可见窗口扫码"
+    },
+    "error_toast": {
+      "verified": false,
+      "selector": ".el-message--error, .el-message__content",
+      "note": "账密错误等 Element 消息条"
+    }
+  },
+  "identity_switch": {
+    "verified": false,
+    "verified_at": "2026-12-07 架构师真机侦察（data/scout/identity-switch-A/B1/B2/FIX-20261207-*），选择器按侦察留痕固化、未在活页面逐项复验",
+    "home_url_pat": "etax\\.guangdong\\.chinatax\\.gov\\.cn:8443/loginb",
+    "switch_page_url_pat": "tpass\\.guangdong\\.chinatax\\.gov\\.cn",
+    "hover_name": {
+      "verified": true,
+      "text_pattern": "*x* 型脱敏姓名（1-2 字），y<140 且右侧 40% 区域",
+      "note": "rev2 改文本定位（不依赖选择器）：JS 取 y<140、右侧 40%、文本匹配 *x* 型的 span，mouse.move 中心后微移触发悬停。来源 %TEMP%\\capgeo\\w20_recon.py hover_menu，B1/B2 两次真机命中（identity-switch-B1/B2 hover_attempts 坐标 1811,2）"
+    },
+    "hover_card": {
+      "verified": true,
+      "selector": ".tdiv",
+      "note": "悬停卡容器——复核用：正文轮询后税号没出现 → 悬停读 .tdiv 卡，卡里全名+税号都在才算成功。侦察留痕含完整 HTML"
+    },
+    "menu_identity": {
+      "verified": true,
+      "selector": "span.grBtnTitle",
+      "text": "身份切换",
+      "note": "悬停卡内三个入口之一（账户中心/身份切换/退出登录），侦察留痕 identity-switch-A"
+    },
+    "menu_logout": {
+      "verified": true,
+      "selector": "span.grBtnTitle",
+      "text": "退出登录",
+      "note": "W-CAP22 步骤 0 定标 2026-12-08 16:05 Chief 真机（留痕 data/scout/logout-20261208-160507.json + hover-card html）：悬停卡 .tdiv 内「退出登录」@1509,196；点击即跳转（<1s，无确认框、无原生 dialog），落门户首页 /。结论见 docs/定标-退出登录-W-CAP22-20261208.md"
+    },
+    "row_switch_button": {
+      "verified": true,
+      "selector": "button.el-button--text",
+      "text": "切换",
+      "note": "identitySwitch/enterprise 页 el-table 行内文字按钮；行按税号 filter 后点它"
+    },
+    "confirm": {
+      "verified": true,
+      "selector": ".el-message-box__btns .el-button--primary",
+      "note": "切换确认框 el-message-box——必须点；侦察 FIX：未确认就离开会落回切换页"
+    },
+    "logout": {
+      "confirm_box": {
+        "verified": false,
+        "selector": ".el-message-box",
+        "note": "W-CAP22 步骤 0 定标（2026-12-08 16:05）：真机点击「退出登录」无确认框、无原生 dialog；两态兜底保留——出现了就点主按钮，≤logout_confirm_timeout_sec 没出现照常走。此选择器未真机复验（真机不出现），verified:false 仅兜底使用"
+      },
+      "confirm_primary": {
+        "verified": false,
+        "selector": ".el-message-box__btns .el-button--primary",
+        "note": "确认框主按钮；同上未真机复验，仅兜底"
+      },
+      "note": "退出流程选择器主体在 identity_switch.menu_logout（verified:true，定标留痕 data/scout/logout-20261208-160507.json）；本段只是兜底确认框选择器，落点判据用 URL（门户 / 或 tpass，仍停 /loginb = 失败），不用选择器"
+    },
+    "role_option": {
+      "verified": true,
+      "selector": "label.el-radio",
+      "note": "「身份类型选择」弹窗（切物流时弹，办税员03/开票员09）；确认钮 = .el-dialog__footer button.el-button--primary 按选择器不按文字（侦察 FIX）"
+    },
+    "role_confirm": {
+      "verified": true,
+      "selector": ".el-dialog__footer button.el-button--primary"
+    },
+    "role_dialog": {
+      "verified": true,
+      "selector": "div.el-dialog__wrapper",
+      "title_text": "身份类型选择"
+    },
+    "wait_back_timeout_sec": 20,
+    "danger_texts": ["验证码", "短信", "滑块", "拖动", "点选", "人脸", "扫码", "安全验证", "身份验证"],
+    "note": "danger_texts：rev2 用侦察验证过首页正文零命中的那组；正文出现任一 → 截图+EntitySwitchFailed 立即停（绝不停手硬闯）"
+  },
+  "logged_in_indicators": {
+    "verified": true,
+    "verified_at": "2026-12-01 11:00 CDP 附着已登录 Edge 实勘，留档 data/scout/cdp-probe-loginb.json",
+    "url_pattern": "etax.guangdong.chinatax.gov.cn:8443",
+    "not_url_pattern": "tpass.guangdong.chinatax.gov.cn",
+    "home_path": "/loginb/",
+    "any_text": [
+      "我要办税",
+      "我要查询",
+      "我的信息",
+      "退出",
+      "用户中心",
+      "欢迎"
+    ],
+    "note": "登录后首页 = https://etax.guangdong.chinatax.gov.cn:8443/loginb/（门户 / 会自动跳到这里），header 可见「我要办税 我要查询 我的信息」，正文含主体税号（如 91440400MADEMO0001）与「我的待办」，页面上无「登录」字样。前三个 2026-12-01 实测可见；退出/用户中心/欢迎 未在首屏见到（可能在用户下拉里），保留作辅助。重要：门户 / 是公开首页，有会话也不自动跳转（实测停 30s URL 不变、「登录」始终可见，留档 data/scout/cdp-probe-portal-watch.json）；登录后首页 /loginb/ 是点「登录」入口后由税局认出会话直接落到的——所以判 is_logged_in 必须在点了入口、URL 变化之后做，在 / 上等没有意义。"
+  }
+}

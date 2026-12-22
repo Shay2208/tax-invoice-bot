@@ -1,0 +1,31 @@
+[project]
+name = "invoice-bot"
+version = "0.1.0"
+description = "自动开票机器人：飞书群 intake → 电子税务局 RPA 开蓝字/红字数电票 → 交付 + 台账"
+requires-python = ">=3.12"
+dependencies = [
+    "playwright>=1.49",
+    "lark-oapi>=1.4",
+    "pyyaml>=6.0",
+    "keyring>=25.0",
+    "jsonschema>=4.23",
+    "pillow>=11.0",
+]
+
+[project.scripts]
+invoice-bot = "runner:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bot"]
+
+[tool.uv]
+package = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
