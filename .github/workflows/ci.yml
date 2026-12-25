@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Byte-compile all Python sources
+        run: python -m compileall -q bot tests tools runner.py
+      - name: Validate JSON / YAML config templates
+        run: |
+          python - <<'EOF'
+          import json, pathlib, yaml
+          root = pathlib.Path('.')
+          for p in root.glob('config/**/*.json'):
+              json.loads(p.read_text(encoding='utf-8'))
+              print('json ok', p)
+          for p in root.glob('config/**/*.yaml'):
+              yaml.safe_load(p.read_text(encoding='utf-8'))
+              print('yaml ok', p)
+          EOF

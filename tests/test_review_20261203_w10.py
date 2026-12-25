@@ -88,7 +88,7 @@ def test_W10_short_id_zero_and_1000(tmp_path):
 
 
 def test_W10_fullwidth_digits_resolve(tmp_path):
-    """全角数字（\d 的 Unicode 语义 + int() 接受全角）→ 应解析（宽容方向，非缺陷）。"""
+    r"""全角数字（\d 的 Unicode 语义 + int() 接受全角）→ 应解析（宽容方向，非缺陷）。"""
     intake, led, rid = _seed_parsed(tmp_path, "fw.jsonl")
     r = intake.handle(_new_msg(intake, "确认００１", sender="ou_app"))
     assert led.get(rid)["status"] == "confirmed", f"全角 ００１ 未解析：{r[0].text if r else '无回复'}"
