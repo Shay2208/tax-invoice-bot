@@ -1,4 +1,6 @@
-# invoice-bot — 电子税务局自动开票机器人
+# tax-invoice-bot — 电子税务局自动开票机器人
+
+[![CI](https://github.com/Shay2208/tax-invoice-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Shay2208/tax-invoice-bot/actions/workflows/ci.yml)
 
 群里的开票申请 → 解析 → 自动登录电子税务局 → 填票 → 财务复核 → 开票 → 把票面文件发回群并同步进台账。登录和开票过程不需要人工盯屏。
 
